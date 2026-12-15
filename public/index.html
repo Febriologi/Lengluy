@@ -392,6 +392,10 @@
     </div>
 
     <script>
+        if (typeof io === 'undefined') {
+            alert("ERROR: Server Node.js belum aktif! Pastikan aplikasi sudah di-Start di cPanel.");
+        }
+
         const socket = typeof io !== 'undefined' ? io() : { on: () => {}, emit: () => {} };
 
         let config = {
@@ -555,16 +559,21 @@
             socket.emit('setUniqueId', username);
         });
 
+        socket.on('serverStatus', (msg) => {
+            document.getElementById('tt-badge').innerText = msg;
+        });
+
         socket.on('tiktokConnected', () => {
             const badge = document.getElementById('tt-badge');
             badge.className = 'status-badge connected';
             badge.innerText = 'Terhubung';
         });
 
-        socket.on('tiktokDisconnected', () => {
+        socket.on('tiktokDisconnected', (reason) => {
             const badge = document.getElementById('tt-badge');
             badge.className = 'status-badge';
             badge.innerText = 'Terputus';
+            if (reason) alert("Info TikTok: " + reason);
         });
 
         socket.on('chat', (data) => {
